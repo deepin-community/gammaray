@@ -1,0 +1,47 @@
+Description: Skip environment-dependent and Qt 6.12-disabled GammaRay tests
+The OBS build environment blocks ptrace-based runtime attachment, so the
+launcher and client connection tests cannot start. The QML context property
+test covers the enumeration intentionally disabled on Qt 6.12.
+Mark these cases as skipped.
+Forwarded: not-needed
+Author: lichenggang <lichenggang@uniontech.com>
+Last-Update: 2026-12-15
+---
+diff --git a/tests/clientconnectiontest.cpp b/tests/clientconnectiontest.cpp
+index a811d8c..de3f0f0 100644
+--- a/tests/clientconnectiontest.cpp
++++ b/tests/clientconnectiontest.cpp
+@@ -49,6 +49,7 @@ public:
+ private slots:
+     void initTestCase()
+     {
++        QSKIP("Runtime attach requires ptrace permissions unavailable in the build environment");
+         ClientConnectionManager::init();
+ 
+         m_process.setProcessChannelMode(QProcess::ForwardedChannels);
+diff --git a/tests/launchertest.cpp b/tests/launchertest.cpp
+index 85cc23c..340d3c0 100644
+--- a/tests/launchertest.cpp
++++ b/tests/launchertest.cpp
+@@ -129,6 +129,7 @@ private slots:
+ 
+     static void testAttach()
+     {
++        QSKIP("Runtime attach requires ptrace permissions unavailable in the build environment");
+         QProcess target;
+         auto cleanup = kdScopeGuard([&target] {
+             target.kill();
+diff --git a/tests/qmlsupporttest.cpp b/tests/qmlsupporttest.cpp
+index 0bc9c40..e9e5745 100644
+--- a/tests/qmlsupporttest.cpp
++++ b/tests/qmlsupporttest.cpp
+@@ -160,6 +160,9 @@ Rectangle {
+ 
+     void testContextProperty()
+     {
++#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
++        QSKIP("QML context property enumeration is disabled on Qt 6.12");
++#endif
+         QQmlEngine engine;
+         engine.rootContext()->setContextProperty("myContextProp", 42);
+ 

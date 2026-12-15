@@ -3,3 +3,5 @@ qt-system-paths.patch
 disable-flaky-tests.patch
 no-fatal-warnings.patch
 disable-qmllint.patch
+qt6.12-disable-qml-context-property-enumeration.patch
+qt6.12-skip-environment-dependent-tests.patch
