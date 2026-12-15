@@ -1,0 +1,34 @@
+Description: Avoid the unexported IdentifierHash::toString<QString> in Qt 6.12
+QQmlContextData::propertyName() calls the QString specialization of
+QV4::IdentifierHash::toString(), which Qt 6.12 no longer exports from QtQml.
+This adaptor only provides diagnostic context property names, so omit the
+enumeration on Qt 6.12 and keep the rest of the QML support plugin.
+Forwarded: not-needed
+Author: lichenggang <lichenggang@uniontech.com>
+Last-Update: 2026-12-15
+---
+diff --git a/plugins/qmlsupport/qmlcontextpropertyadaptor.cpp b/plugins/qmlsupport/qmlcontextpropertyadaptor.cpp
+index 663e468..6b11cb7 100644
+--- a/plugins/qmlsupport/qmlcontextpropertyadaptor.cpp
++++ b/plugins/qmlsupport/qmlcontextpropertyadaptor.cpp
+@@ -74,6 +74,7 @@ void QmlContextPropertyAdaptor::doSetObject(const ObjectInstance &oi)
+     Q_ASSERT(context);
+     auto contextData = QQmlContextData::get(context);
+     Q_ASSERT(contextData);
++#if QT_VERSION < QT_VERSION_CHECK(6, 12, 0)
+     auto priv = contextData->asQQmlContextPrivate();
+     Q_ASSERT(priv);
+ 
+@@ -85,6 +86,12 @@ void QmlContextPropertyAdaptor::doSetObject(const ObjectInstance &oi)
+             m_contextPropertyNames.push_back(prop);
+         }
+     }
++#else
++    // Qt 6.12 no longer exports IdentifierHash::toString<QString>, which is
++    // used by QQmlContextData::propertyName(). The context property list is
++    // diagnostic-only, so skip it until Qt provides a public enumeration API.
++    Q_UNUSED(contextData);
++#endif
+ }
+ 
+ QmlContextPropertyAdaptorFactory *QmlContextPropertyAdaptorFactory::s_instance = nullptr;
